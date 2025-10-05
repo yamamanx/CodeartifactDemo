@@ -1,0 +1,28 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.9
+    commands:
+      - pip install --upgrade pip
+      - pip install build twine
+  
+  pre_build:
+    commands:
+      - aws codeartifact login --tool pip --repository $REPOSITORY_NAME --domain $DOMAIN_NAME
+      - export TWINE_USERNAME=aws
+      - export TWINE_PASSWORD=`aws codeartifact get-authorization-token --domain $DOMAIN_NAME --query authorizationToken --output text`
+      - export TWINE_REPOSITORY_URL=`aws codeartifact get-repository-endpoint --domain $DOMAIN_NAME --repository $REPOSITORY_NAME --format pypi --query repositoryEndpoint --output text`
+  
+  build:
+    commands:
+      - python -m build
+  
+  post_build:
+    commands:
+      - twine upload --repository-url $TWINE_REPOSITORY_URL dist/*
+
+artifacts:
+  files:
+    - dist/*
