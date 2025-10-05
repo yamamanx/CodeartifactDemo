@@ -32,7 +32,6 @@ CodeBuildのサービスロールに以下の権限が必要です：
             "Action": [
                 "codeartifact:GetAuthorizationToken",
                 "codeartifact:GetRepositoryEndpoint",
-                "codeartifact:ReadFromRepository",
                 "codeartifact:PublishPackageVersion"
             ],
             "Resource": "*"
